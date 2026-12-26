@@ -120,7 +120,7 @@ Configure individual fields using HTML data attributes:
 
 ### Options
 
-`initYearPicker` takes these, each optional:
+`initYearPicker`, `addYearPicker` and `initYearPickerForModal` take these, each optional:
 
 | Option | Default | Meaning |
 |---|---|---|

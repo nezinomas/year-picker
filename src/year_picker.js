@@ -444,18 +444,12 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 });
 
-window.initYearPicker = function(fieldClass, options = {}) {
-    const inputs = document.getElementsByClassName(fieldClass);
-    if (!inputs.length) {
-        console.warn(`Year picker: No elements with class '${fieldClass}' found`);
-        return null;
-    }
-
+function attachYearPicker(inputs, options) {
     if (!window.yearPicker) {
         window.yearPicker = new YearPicker();
     }
 
-    Array.from(inputs).forEach(input => {
+    inputs.forEach(input => {
         input.classList.add('year-picker-input');
         describeYearInput(input);
 
@@ -488,23 +482,20 @@ window.initYearPicker = function(fieldClass, options = {}) {
     });
 
     return window.yearPicker;
+}
+
+window.initYearPicker = function(fieldClass, options = {}) {
+    const inputs = document.getElementsByClassName(fieldClass);
+    if (!inputs.length) {
+        console.warn(`Year picker: No elements with class '${fieldClass}' found`);
+        return null;
+    }
+
+    return attachYearPicker(Array.from(inputs), options);
 };
 
 window.addYearPicker = function(selector, options = {}) {
-    const inputs = document.querySelectorAll(selector);
-    const results = [];
-
-    inputs.forEach(input => {
-        if (input.id) {
-            results.push(window.initYearPicker(input.id, options));
-        } else {
-            const generatedId = 'year-picker-' + Math.random().toString(36).substr(2, 9);
-            input.id = generatedId;
-            results.push(window.initYearPicker(generatedId, options));
-        }
-    });
-
-    return results;
+    return Array.from(document.querySelectorAll(selector), input => attachYearPicker([input], options));
 };
 
 window.removeYearPicker = function(fieldId) {
@@ -523,9 +514,14 @@ window.removeYearPicker = function(fieldId) {
 };
 
 window.initYearPickerForModal = function(fieldId, options = {}) {
-    const picker = window.initYearPicker(fieldId, options);
+    const input = document.getElementById(fieldId);
+    if (!input) {
+        console.warn(`Year picker: No element with id '${fieldId}' found`);
+        return null;
+    }
 
-    if (picker && picker.dropdown && options.zIndex) {
+    const picker = attachYearPicker([input], options);
+    if (picker.dropdown && options.zIndex) {
         picker.dropdown.style.zIndex = options.zIndex;
         picker.dropdown.setAttribute('data-manual-z-index', options.zIndex);
     }
