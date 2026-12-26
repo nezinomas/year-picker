@@ -159,8 +159,8 @@ initYearPicker('my-year-field', {
 });
 ```
 
-A field with a `<label>` is named by it; a field with none gets the `aria-label`
-*Year picker input*.
+A field keeps the name it has, by a `<label>`, an `aria-label` or an `aria-labelledby`; a
+field with none gets the `aria-label` *Year picker input*.
 
 ## JavaScript API
 

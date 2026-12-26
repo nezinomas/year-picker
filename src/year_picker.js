@@ -6,12 +6,15 @@ const YEAR_PICKER_LABELS = {
     year: 'Year {year}'
 };
 
+const YEAR_PICKER_INPUT_NAME = 'Year picker input';
+
 function describeYearInput(input) {
     input.setAttribute('aria-haspopup', 'true');
     input.setAttribute('role', 'combobox');
     // null on a hidden input, missing on what is no field
-    if (!input.labels || !input.labels.length) {
-        input.setAttribute('aria-label', 'Year picker input');
+    const hasLabel = input.labels && input.labels.length;
+    if (!hasLabel && !input.hasAttribute('aria-label') && !input.hasAttribute('aria-labelledby')) {
+        input.setAttribute('aria-label', YEAR_PICKER_INPUT_NAME);
     }
 }
 
@@ -524,7 +527,9 @@ window.removeYearPicker = function(fieldId) {
         input.classList.remove('year-picker-input');
         input.removeAttribute('aria-haspopup');
         input.removeAttribute('role');
-        input.removeAttribute('aria-label');
+        if (input.getAttribute('aria-label') === YEAR_PICKER_INPUT_NAME) {
+            input.removeAttribute('aria-label');
+        }
         delete input._yearPickerHandler;
         delete input._yearPickerContainer;
         delete input._yearPickerLabels;
