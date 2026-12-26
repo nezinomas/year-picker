@@ -26,8 +26,9 @@ year_picker/
 │   ├── year_picker.min.js.map
 │   └── year_picker.min.css # Minified CSS
 ├── examples/
-│   ├── basic.html          # Basic usage example
-│   └── django-example.html # Django integration
+│   ├── basic_example.html  # Basic usage example
+│   ├── dialog_example.html # Inside a <dialog>, with labels and a theme
+│   └── django_example.html # Django integration
 ├── package.json
 ├── README.md
 ├── LICENSE
@@ -75,10 +76,10 @@ npm install django-year_picker
 
 ### HTML Setup
 
-Add the `year_picker-input` class to any input field:
+Add the `year-picker-input` class to any input field:
 
 ```html
-<input type="text" id="year-field" class="year_picker-input" 
+<input type="text" id="year-field" class="year-picker-input" 
        data-min-year="1950" data-max-year="2030" placeholder="Select year">
 ```
 
@@ -94,7 +95,7 @@ class MyForm(forms.Form):
     birth_year = forms.CharField(
         max_length=4,
         widget=forms.TextInput(attrs={
-            'class': 'form-control year_picker-input',
+            'class': 'form-control year-picker-input',
             'data-min-year': '1900',
             'data-max-year': '2023',
             'placeholder': 'Select birth year'
@@ -112,7 +113,7 @@ Configure individual fields using HTML data attributes:
 - `data-max-year`: Maximum selectable year (default: 2100)
 
 ```html
-<input type="text" class="year_picker-input" 
+<input type="text" class="year-picker-input" 
        data-min-year="2000" 
        data-max-year="2050">
 ```
@@ -246,9 +247,9 @@ document.getElementById('my-field').addEventListener('change', function(e) {
 
 The component uses these CSS classes for styling:
 
-- `.year_picker-input`: Applied to input fields
-- `.year_picker-dropdown`: Main dropdown container
-- `.year_picker-has-value`: Added when field has a value
+- `.year-picker-input`: Applied to input fields
+- `.year-picker-dropdown`: Main dropdown container
+- `.year-picker-has-value`: Added when field has a value
 - `.year-item.selected`: Currently selected year
 - `.year-item.selectable`: Selectable years
 - `.year-item.disabled`: Disabled years (outside min/max range)
@@ -257,20 +258,20 @@ The component uses these CSS classes for styling:
 
 ```css
 /* Custom input styling */
-.year_picker-input {
+.year-picker-input {
     border: 2px solid #e9ecef;
     border-radius: 8px;
     padding: 12px;
     font-size: 16px;
 }
 
-.year_picker-input:focus {
+.year-picker-input:focus {
     border-color: #007bff;
     box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.25);
 }
 
 /* Custom dropdown styling */
-.year_picker-dropdown {
+.year-picker-dropdown {
     border-radius: 12px;
     box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
 }
@@ -314,7 +315,7 @@ The component uses these CSS classes for styling:
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-body">
-                <input type="text" id="modal-year" class="form-control year_picker-input" 
+                <input type="text" id="modal-year" class="form-control year-picker-input" 
                        data-min-year="2000" data-max-year="2030">
             </div>
         </div>
