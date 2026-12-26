@@ -118,6 +118,50 @@ Configure individual fields using HTML data attributes:
        data-max-year="2050">
 ```
 
+### Options
+
+`initYearPicker` takes these, each optional:
+
+| Option | Default | Meaning |
+|---|---|---|
+| `minYear`, `maxYear` | 1900, 2100 | The selectable range |
+| `defaultYear` | none | The value the field starts with |
+| `container` | `document.body` | The element the dropdown is appended to |
+| `labels` | English | The dropdown's words |
+
+#### `container`
+
+An open modal `<dialog>` covers anything on `<body>`. Pass the dialog, and the dropdown
+opens inside it, over its backdrop, and follows its field when the dialog scrolls.
+Escape then closes the dropdown and leaves the dialog open:
+
+```javascript
+initYearPicker('my-year-field', {
+    container: document.getElementById('my-dialog')
+});
+```
+
+#### `labels`
+
+Give any of them; the others stay English. A label is written as text, never as HTML.
+
+| Label | Default | Where |
+|---|---|---|
+| `clear` | `Clear` | The clear button's text, the year in brackets after it |
+| `clearSelection` | `Clear selection` | The clear button's `aria-label` |
+| `previous` | `Previous decade` | The previous arrow's `aria-label` |
+| `next` | `Next decade` | The next arrow's `aria-label` |
+| `year` | `Year {year}` | Each year's `aria-label`, `{year}` replaced |
+
+```javascript
+initYearPicker('my-year-field', {
+    labels: { clear: 'Išvalyti', year: '{year} metai' }
+});
+```
+
+A field with a `<label>` is named by it; a field with none gets the `aria-label`
+*Year picker input*.
+
 ## JavaScript API
 
 ### Initialization Functions
@@ -242,6 +286,72 @@ document.getElementById('my-field').addEventListener('change', function(e) {
 ```
 
 ## Styling
+
+### Theme
+
+Every colour, border, radius and shadow of the dropdown is a CSS custom property. Set
+any of them on `:root`, on the `container` or on another ancestor of the dropdown:
+
+```css
+.my-dialog {
+    --year-picker-radius: 0;
+    --year-picker-shadow: none;
+    --year-picker-year-selected-background: #1c1b19;
+}
+```
+
+| Property | Default |
+|---|---|
+| `--year-picker-background` | `white` |
+| `--year-picker-border` | `1px solid #ddd` |
+| `--year-picker-border-top` | the value of `--year-picker-border` |
+| `--year-picker-radius` | `4px` |
+| `--year-picker-shadow` | `0 4px 20px rgba(0, 0, 0, 0.15)` |
+| `--year-picker-shadow-above` | `0 -4px 20px rgba(0, 0, 0, 0.15)` |
+| `--year-picker-shadow-modal` | `0 8px 32px rgba(0, 0, 0, 0.25)` |
+| `--year-picker-arrow-color` | `white` |
+| `--year-picker-arrow-shadow` | `drop-shadow(0 -2px 2px rgba(0, 0, 0, 0.1))` |
+| `--year-picker-arrow-shadow-above` | `drop-shadow(0 2px 2px rgba(0, 0, 0, 0.1))` |
+| `--year-picker-nav-background` | `#f8f9fa` |
+| `--year-picker-nav-border` | `1px solid #ddd` |
+| `--year-picker-nav-radius` | `4px` |
+| `--year-picker-nav-color` | `#495057` |
+| `--year-picker-nav-hover-background` | `#e9ecef` |
+| `--year-picker-nav-hover-border-color` | `#adb5bd` |
+| `--year-picker-nav-hover-color` | `#212529` |
+| `--year-picker-nav-active-background` | `#dee2e6` |
+| `--year-picker-nav-disabled-background` | `#f8f9fa` |
+| `--year-picker-range-color` | `#212529` |
+| `--year-picker-year-background` | `#f8f9fa` |
+| `--year-picker-year-border` | `1px solid transparent` |
+| `--year-picker-year-radius` | `4px` |
+| `--year-picker-year-color` | `#495057` |
+| `--year-picker-year-hover-background` | `#e9ecef` |
+| `--year-picker-year-hover-border-color` | `#dee2e6` |
+| `--year-picker-year-hover-color` | `#212529` |
+| `--year-picker-year-hover-shadow` | `0 2px 4px rgba(0, 0, 0, 0.1)` |
+| `--year-picker-year-selected-background` | `#007bff` |
+| `--year-picker-year-selected-border-color` | `#0056b3` |
+| `--year-picker-year-selected-color` | `white` |
+| `--year-picker-year-selected-shadow` | `0 2px 8px rgba(0, 123, 255, 0.3)` |
+| `--year-picker-year-selected-hover-background` | `#0056b3` |
+| `--year-picker-year-selected-hover-border-color` | `#dee2e6` |
+| `--year-picker-year-selected-hover-color` | `#212529` |
+| `--year-picker-year-selected-hover-shadow` | `0 2px 4px rgba(0, 0, 0, 0.1)` |
+| `--year-picker-year-disabled-background` | `transparent` |
+| `--year-picker-year-disabled-color` | `#adb5bd` |
+| `--year-picker-footer-border` | `1px solid #e9ecef` |
+| `--year-picker-clear-background` | `#dc3545` |
+| `--year-picker-clear-border` | `1px solid #dc3545` |
+| `--year-picker-clear-radius` | `4px` |
+| `--year-picker-clear-color` | `white` |
+| `--year-picker-clear-hover-background` | `#c82333` |
+| `--year-picker-clear-hover-border-color` | `#bd2130` |
+| `--year-picker-clear-active-shadow` | `inset 0 2px 4px rgba(0, 0, 0, 0.1)` |
+
+`-above` is the dropdown opened over its field, `-modal` the one of a field in a modal the
+picker recognises (the class `modal` or `modal-dialog`, or a fixed overlay); both arrow
+shadows are `filter` values.
 
 ### CSS Classes
 

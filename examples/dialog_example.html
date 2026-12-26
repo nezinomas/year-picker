@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Year Picker - Dialog, Labels and Theme</title>
+    <link rel="stylesheet" href="../src/year_picker.css">
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            line-height: 1.6;
+        }
+
+        dialog {
+            width: min(420px, 90vw);
+            padding: 20px;
+            border: 1px solid #d8d3c8;
+        }
+
+        dialog::backdrop {
+            background: rgba(0, 0, 0, 0.6);
+        }
+
+        .dialog-body {
+            height: 260px;
+            overflow-y: auto;
+        }
+
+        .dialog-body p {
+            height: 180px;
+        }
+
+        /* A theme is the custom properties, set on any ancestor of the dropdown */
+        .paper {
+            --year-picker-background: #fbf9f4;
+            --year-picker-border: 1px solid #d8d3c8;
+            --year-picker-border-top: 2px solid #1c1b19;
+            --year-picker-radius: 0;
+            --year-picker-shadow: none;
+            --year-picker-shadow-above: none;
+            --year-picker-arrow-color: transparent;
+            --year-picker-arrow-shadow: none;
+            --year-picker-arrow-shadow-above: none;
+            --year-picker-year-background: transparent;
+            --year-picker-year-radius: 0;
+            --year-picker-year-selected-background: #1c1b19;
+            --year-picker-year-selected-border-color: #1c1b19;
+            --year-picker-year-selected-shadow: none;
+            --year-picker-year-selected-hover-background: #1c1b19;
+            --year-picker-year-selected-hover-border-color: #1c1b19;
+            --year-picker-year-selected-hover-color: white;
+            --year-picker-year-selected-hover-shadow: none;
+        }
+    </style>
+</head>
+<body>
+    <h1>Year Picker - Dialog, Labels and Theme</h1>
+
+    <p>
+        <label for="page-year">A field on the page, its label option holding markup:</label>
+        <input type="text" id="page-year" class="page-year">
+    </p>
+    <p>
+        <input type="text" id="bare-year" class="year-picker-input" placeholder="A field with no label">
+    </p>
+    <button type="button" id="open">Open the dialog</button>
+
+    <dialog id="dialog" class="paper">
+        <div class="dialog-body">
+            <p>Scroll down to the field.</p>
+            <label for="dialog-year">Metai</label>
+            <input type="text" id="dialog-year" class="dialog-year">
+            <p>The dropdown follows its field.</p>
+        </div>
+        <button type="button" id="close">Uždaryti</button>
+    </dialog>
+
+    <script src="../src/year_picker.js"></script>
+    <script>
+        const dialog = document.getElementById('dialog');
+
+        document.getElementById('open').addEventListener('click', () => dialog.showModal());
+        document.getElementById('close').addEventListener('click', () => dialog.close());
+
+        initYearPicker('dialog-year', {
+            defaultYear: 1999,
+            container: dialog,
+            labels: {
+                clear: 'Išvalyti',
+                clearSelection: 'Išvalyti pasirinkimą',
+                previous: 'Ankstesni metai',
+                next: 'Vėlesni metai',
+                year: '{year} metai'
+            }
+        });
+
+        // A label is text: this one shows its tags
+        initYearPicker('page-year', {
+            defaultYear: 2020,
+            labels: { clear: '<b>Clear</b>' }
+        });
+    </script>
+</body>
+</html>
