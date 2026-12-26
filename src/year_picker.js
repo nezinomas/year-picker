@@ -256,9 +256,9 @@ class YearPicker {
         this.dropdown.style.position = 'fixed';
 
         const field = input.getBoundingClientRect();
-        const origin = this.fixedOrigin();
-        const width = this.dropdown.offsetWidth;
-        const height = this.dropdown.offsetHeight;
+        const frame = this.fixedFrame();
+        const width = this.dropdown.offsetWidth * frame.scaleX;
+        const height = this.dropdown.offsetHeight * frame.scaleY;
         const lowestTop = window.innerHeight - height;
         const above = field.top - height - 8;
         const below = field.bottom + 8;
@@ -266,8 +266,8 @@ class YearPicker {
         const top = isAbove ? above : Math.max(0, Math.min(below, lowestTop));
         const left = Math.max(10, Math.min(field.left, window.innerWidth - width - 10));
 
-        this.dropdown.style.top = (top - origin.top) + 'px';
-        this.dropdown.style.left = (left - origin.left) + 'px';
+        this.dropdown.style.top = (top - frame.top) / frame.scaleY + 'px';
+        this.dropdown.style.left = (left - frame.left) / frame.scaleX + 'px';
         if (isAbove) {
             this.dropdown.setAttribute('data-positioned-above', 'true');
         } else {
@@ -275,18 +275,15 @@ class YearPicker {
         }
     }
 
-    // A transformed ancestor, not the window, holds a fixed box
-    fixedOrigin() {
-        const holder = this.dropdown.offsetParent;
-        // Firefox up to 140 names <body> where the others name none
-        if (!holder || holder === document.body) {
-            return { top: 0, left: 0 };
-        }
-        const rect = holder.getBoundingClientRect();
-        return {
-            top: rect.top + holder.clientTop - holder.scrollTop,
-            left: rect.left + holder.clientLeft - holder.scrollLeft
-        };
+    // A transformed ancestor, not the window, holds a fixed box: where its corner is on
+    // the screen, and how many screen pixels one of its own takes
+    fixedFrame() {
+        const probe = document.createElement('div');
+        probe.style.cssText = 'all: initial; position: fixed; top: 0; left: 0; width: 100px; height: 100px; visibility: hidden';
+        this.dropdown.parentElement.appendChild(probe);
+        const rect = probe.getBoundingClientRect();
+        probe.remove();
+        return { top: rect.top, left: rect.left, scaleX: rect.width / 100, scaleY: rect.height / 100 };
     }
 
     setModalZIndex(input, modal = null) {
