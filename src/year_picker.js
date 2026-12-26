@@ -15,6 +15,22 @@ function describeYearInput(input) {
     }
 }
 
+function bindYearInput(input, picker) {
+    unbindYearInput(input);
+    input._yearPickerHandler = function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        picker.showPicker(input);
+    };
+    input.addEventListener('click', input._yearPickerHandler);
+    input.addEventListener('touchstart', input._yearPickerHandler, { passive: false });
+}
+
+function unbindYearInput(input) {
+    input.removeEventListener('click', input._yearPickerHandler);
+    input.removeEventListener('touchstart', input._yearPickerHandler);
+}
+
 class YearPicker {
     constructor(options = {}) {
         this.currentInput = null;
@@ -65,14 +81,7 @@ class YearPicker {
         const inputs = document.querySelectorAll('.year-picker-input');
         inputs.forEach(input => {
             describeYearInput(input);
-
-            const showPicker = (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                this.showPicker(input);
-            };
-            input.addEventListener('click', showPicker);
-            input.addEventListener('touchstart', showPicker, { passive: false });
+            bindYearInput(input, this);
         });
     }
 
@@ -488,16 +497,7 @@ function attachYearPicker(inputs, options) {
             input._yearPickerLabels = options.labels;
         }
 
-        input.removeEventListener('click', input._yearPickerHandler);
-        input.removeEventListener('touchstart', input._yearPickerHandler);
-
-        input._yearPickerHandler = function(e) {
-            e.preventDefault();
-            e.stopPropagation();
-            window.yearPicker.showPicker(input);
-        };
-        input.addEventListener('click', input._yearPickerHandler);
-        input.addEventListener('touchstart', input._yearPickerHandler, { passive: false });
+        bindYearInput(input, window.yearPicker);
     });
 
     return window.yearPicker;
@@ -520,8 +520,7 @@ window.addYearPicker = function(selector, options = {}) {
 window.removeYearPicker = function(fieldId) {
     const input = document.getElementById(fieldId);
     if (input && input._yearPickerHandler) {
-        input.removeEventListener('click', input._yearPickerHandler);
-        input.removeEventListener('touchstart', input._yearPickerHandler);
+        unbindYearInput(input);
         input.classList.remove('year-picker-input');
         input.removeAttribute('aria-haspopup');
         input.removeAttribute('role');
