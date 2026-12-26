@@ -1,3 +1,55 @@
+/* The theme: override any of these on an ancestor of the dropdown */
+:root {
+    --year-picker-background: white;
+    --year-picker-border: 1px solid #ddd;
+    --year-picker-radius: 4px;
+    --year-picker-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+    --year-picker-shadow-above: 0 -4px 20px rgba(0, 0, 0, 0.15);
+    --year-picker-shadow-modal: 0 8px 32px rgba(0, 0, 0, 0.25);
+    --year-picker-arrow-color: white;
+    --year-picker-arrow-shadow: drop-shadow(0 -2px 2px rgba(0, 0, 0, 0.1));
+    --year-picker-arrow-shadow-above: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.1));
+
+    --year-picker-nav-background: #f8f9fa;
+    --year-picker-nav-border: 1px solid #ddd;
+    --year-picker-nav-radius: 4px;
+    --year-picker-nav-color: #495057;
+    --year-picker-nav-hover-background: #e9ecef;
+    --year-picker-nav-hover-border-color: #adb5bd;
+    --year-picker-nav-hover-color: #212529;
+    --year-picker-nav-active-background: #dee2e6;
+    --year-picker-nav-disabled-background: #f8f9fa;
+    --year-picker-range-color: #212529;
+
+    --year-picker-year-background: #f8f9fa;
+    --year-picker-year-border: 1px solid transparent;
+    --year-picker-year-radius: 4px;
+    --year-picker-year-color: #495057;
+    --year-picker-year-hover-background: #e9ecef;
+    --year-picker-year-hover-border-color: #dee2e6;
+    --year-picker-year-hover-color: #212529;
+    --year-picker-year-hover-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    --year-picker-year-selected-background: #007bff;
+    --year-picker-year-selected-border-color: #0056b3;
+    --year-picker-year-selected-color: white;
+    --year-picker-year-selected-shadow: 0 2px 8px rgba(0, 123, 255, 0.3);
+    --year-picker-year-selected-hover-background: #0056b3;
+    --year-picker-year-selected-hover-border-color: #dee2e6;
+    --year-picker-year-selected-hover-color: #212529;
+    --year-picker-year-selected-hover-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    --year-picker-year-disabled-background: transparent;
+    --year-picker-year-disabled-color: #adb5bd;
+
+    --year-picker-footer-border: 1px solid #e9ecef;
+    --year-picker-clear-background: #dc3545;
+    --year-picker-clear-border: 1px solid #dc3545;
+    --year-picker-clear-radius: 4px;
+    --year-picker-clear-color: white;
+    --year-picker-clear-hover-background: #c82333;
+    --year-picker-clear-hover-border-color: #bd2130;
+    --year-picker-clear-active-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
 /* Year picker input field */
 .year-picker-input {
     cursor: pointer;
@@ -7,10 +59,11 @@
 /* Year picker dropdown */
 .year-picker-dropdown {
     display: none;
-    background: white;
-    border: 1px solid #ddd;
-    border-radius: 4px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+    background: var(--year-picker-background);
+    border: var(--year-picker-border);
+    border-top: var(--year-picker-border-top, var(--year-picker-border));
+    border-radius: var(--year-picker-radius);
+    box-shadow: var(--year-picker-shadow);
     padding: 16px;
     min-width: 280px;
     max-width: 90vw;
@@ -31,14 +84,14 @@
 
 /* Navigation buttons */
 .year-picker-nav {
-    background: #f8f9fa;
-    border: 1px solid #ddd;
-    border-radius: 4px;
+    background: var(--year-picker-nav-background);
+    border: var(--year-picker-nav-border);
+    border-radius: var(--year-picker-nav-radius);
     padding: 6px 12px;
     cursor: pointer;
     font-size: 14px;
     font-weight: bold;
-    color: #495057;
+    color: var(--year-picker-nav-color);
     transition: all 0.2s ease;
     min-width: 32px;
     display: flex;
@@ -48,27 +101,27 @@
 }
 
 .year-picker-nav:hover:not(:disabled) {
-    background: #e9ecef;
-    border-color: #adb5bd;
-    color: #212529;
+    background: var(--year-picker-nav-hover-background);
+    border-color: var(--year-picker-nav-hover-border-color);
+    color: var(--year-picker-nav-hover-color);
     transform: scale(1.05);
 }
 
 .year-picker-nav:active:not(:disabled) {
-    background: #dee2e6;
+    background: var(--year-picker-nav-active-background);
     transform: scale(0.95);
 }
 
 .year-picker-nav:disabled {
     opacity: 0.4;
     cursor: not-allowed;
-    background: #f8f9fa;
+    background: var(--year-picker-nav-disabled-background);
 }
 
 .year-picker-range {
     font-weight: 600;
     font-size: 15px;
-    color: #212529;
+    color: var(--year-picker-range-color);
     margin: 0 16px;
 }
 
@@ -82,16 +135,16 @@
 
 /* Footer with clear button */
 .year-picker-footer {
-    border-top: 1px solid #e9ecef;
+    border-top: var(--year-picker-footer-border);
     padding-top: 8px;
     text-align: center;
 }
 
 .year-picker-clear {
-    background: #dc3545;
-    color: white;
-    border: 1px solid #dc3545;
-    border-radius: 4px;
+    background: var(--year-picker-clear-background);
+    color: var(--year-picker-clear-color);
+    border: var(--year-picker-clear-border);
+    border-radius: var(--year-picker-clear-radius);
     padding: 6px 12px;
     cursor: pointer;
     font-size: 13px;
@@ -102,24 +155,24 @@
 }
 
 .year-picker-clear:hover {
-    background: #c82333;
-    border-color: #bd2130;
+    background: var(--year-picker-clear-hover-background);
+    border-color: var(--year-picker-clear-hover-border-color);
     transform: scale(1.05);
 }
 
 .year-picker-clear:active {
     transform: scale(0.95);
-    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+    box-shadow: var(--year-picker-clear-active-shadow);
 }
 
 .year-item {
     padding: 10px 8px;
     text-align: center;
-    border-radius: 4px;
+    border-radius: var(--year-picker-year-radius);
     font-size: 12px;
     font-weight: 500;
     transition: all 0.2s ease;
-    border: 1px solid transparent;
+    border: var(--year-picker-year-border);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -127,36 +180,39 @@
 
 .year-item.selectable {
     cursor: pointer;
-    background: #f8f9fa;
-    color: #495057;
+    background: var(--year-picker-year-background);
+    color: var(--year-picker-year-color);
 }
 
 .year-item.selectable:hover,
 .year-item.selectable:active {
-    background: #e9ecef;
-    border-color: #dee2e6;
-    color: #212529;
+    background: var(--year-picker-year-hover-background);
+    border-color: var(--year-picker-year-hover-border-color);
+    color: var(--year-picker-year-hover-color);
     transform: scale(1.05);
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    box-shadow: var(--year-picker-year-hover-shadow);
 }
 
 .year-item.selected {
-    background: #007bff;
-    color: white;
-    border-color: #0056b3;
-    box-shadow: 0 2px 8px rgba(0, 123, 255, 0.3);
+    background: var(--year-picker-year-selected-background);
+    color: var(--year-picker-year-selected-color);
+    border-color: var(--year-picker-year-selected-border-color);
+    box-shadow: var(--year-picker-year-selected-shadow);
     font-weight: 600;
 }
 
 .year-item.selected:hover {
-    background: #0056b3;
+    background: var(--year-picker-year-selected-hover-background);
+    border-color: var(--year-picker-year-selected-hover-border-color);
+    color: var(--year-picker-year-selected-hover-color);
+    box-shadow: var(--year-picker-year-selected-hover-shadow);
     transform: none;
 }
 
 .year-item.disabled {
-    color: #adb5bd;
+    color: var(--year-picker-year-disabled-color);
     cursor: not-allowed;
-    background: transparent;
+    background: var(--year-picker-year-disabled-background);
 }
 
 /* Responsive design for smaller screens */
@@ -249,14 +305,14 @@
 
 /* Modal-specific styling */
 .year-picker-dropdown[data-in-modal="true"] {
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+    box-shadow: var(--year-picker-shadow-modal);
     max-height: 70vh; /* Limit height in modals */
     overflow-y: auto; /* Enable scrolling if content overflows */
 }
 
 /* Positioning indicators */
 .year-picker-dropdown[data-positioned-above="true"] {
-    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.15);
+    box-shadow: var(--year-picker-shadow-above);
 }
 
 .year-picker-dropdown[data-positioned-above="true"]:before {
@@ -268,8 +324,8 @@
     height: 0;
     border-left: 8px solid transparent;
     border-right: 8px solid transparent;
-    border-top: 8px solid white;
-    filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.1));
+    border-top: 8px solid var(--year-picker-arrow-color);
+    filter: var(--year-picker-arrow-shadow-above);
 }
 
 /* Normal positioning (below input) */
@@ -282,8 +338,8 @@
     height: 0;
     border-left: 8px solid transparent;
     border-right: 8px solid transparent;
-    border-bottom: 8px solid white;
-    filter: drop-shadow(0 -2px 2px rgba(0, 0, 0, 0.1));
+    border-bottom: 8px solid var(--year-picker-arrow-color);
+    filter: var(--year-picker-arrow-shadow);
 }
 
 /* High priority override for modals */
