@@ -44,6 +44,11 @@ class YearPicker {
         this.dropdownId = options.dropdownId || 'year-picker-dropdown';
         this.dropdown = null; // Lazy initialization
         this.manualZIndex = '';
+        this.inputWatch = new MutationObserver(() => {
+            if (!this.currentInput.isConnected) {
+                this.hidePicker();
+            }
+        });
 
         this.init();
     }
@@ -160,6 +165,7 @@ class YearPicker {
         this.dropdown.style.display = 'block';
         this.dropdown.setAttribute('aria-hidden', 'false');
         this.isVisible = true;
+        this.inputWatch.observe(document, { childList: true, subtree: true });
         if (this.isInContainer()) {
             // again, now that the dropdown has a size to measure
             this.positionInContainer(input);
@@ -190,6 +196,7 @@ class YearPicker {
             this.dropdown.setAttribute('aria-hidden', 'true');
         }
         this.isVisible = false;
+        this.inputWatch.disconnect();
         this.currentInput = null;
     }
 
