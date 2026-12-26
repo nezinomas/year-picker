@@ -180,7 +180,13 @@ class YearPicker {
     }
 
     setLabels(input) {
-        this.labels = { ...YEAR_PICKER_LABELS, ...input._yearPickerLabels };
+        this.labels = { ...YEAR_PICKER_LABELS };
+        Object.entries(input._yearPickerLabels || {}).forEach(([name, label]) => {
+            // a missing data attribute reads as undefined, or as null
+            if (label !== undefined && label !== null) {
+                this.labels[name] = label;
+            }
+        });
         this.prevBtn.setAttribute('aria-label', this.labels.previous);
         this.nextBtn.setAttribute('aria-label', this.labels.next);
         this.clearBtn.setAttribute('aria-label', this.labels.clearSelection);
