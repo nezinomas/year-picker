@@ -209,6 +209,13 @@
     transform: none;
 }
 
+/* Out of range, only the background answers the pointer */
+.year-item.selected.disabled:hover {
+    border-color: var(--year-picker-year-selected-border-color);
+    color: var(--year-picker-year-disabled-color);
+    box-shadow: var(--year-picker-year-selected-shadow);
+}
+
 .year-item.disabled {
     color: var(--year-picker-year-disabled-color);
     cursor: not-allowed;
