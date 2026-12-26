@@ -192,7 +192,7 @@ addYearPicker('.year-input', {
 ### Modal Support Functions
 
 #### `initYearPickerForModal(fieldId, options)`
-Initialize with manual z-index override for modals:
+Initialize one field, its dropdown at a z-index of your own while that field is open:
 
 ```javascript
 initYearPickerForModal('modal-year-field', {
@@ -203,7 +203,8 @@ initYearPickerForModal('modal-year-field', {
 ```
 
 #### `setYearPickerZIndex(zIndex)`
-Set z-index for existing year picker:
+Set the dropdown's z-index for every field without one of its own.
+`resetYearPickerPositioning()` drops them all:
 
 ```javascript
 setYearPickerZIndex(99999);

@@ -24,6 +24,7 @@ class YearPicker {
         this.isVisible = false;
         this.dropdownId = options.dropdownId || 'year-picker-dropdown';
         this.dropdown = null; // Lazy initialization
+        this.manualZIndex = '';
 
         this.init();
     }
@@ -285,6 +286,24 @@ class YearPicker {
             this.dropdown.removeAttribute('data-modal-z-index');
             this.dropdown.style.zIndex = '10000';
         }
+        this.applyManualZIndex(input);
+    }
+
+    // The field's own, else the one set for them all
+    applyManualZIndex(input) {
+        const zIndex = '_yearPickerZIndex' in input ? input._yearPickerZIndex : this.manualZIndex;
+        if (zIndex === '') {
+            this.dropdown.removeAttribute('data-manual-z-index');
+            return;
+        }
+        this.dropdown.style.zIndex = zIndex;
+        this.dropdown.setAttribute('data-manual-z-index', zIndex);
+    }
+
+    refreshZIndex() {
+        if (this.isVisible) {
+            this.setModalZIndex(this.currentInput);
+        }
     }
 
     adjustPositionIfNeeded() {
@@ -510,6 +529,7 @@ window.removeYearPicker = function(fieldId) {
         delete input._yearPickerHandler;
         delete input._yearPickerContainer;
         delete input._yearPickerLabels;
+        delete input._yearPickerZIndex;
     }
 };
 
@@ -521,18 +541,18 @@ window.initYearPickerForModal = function(fieldId, options = {}) {
     }
 
     const picker = attachYearPicker([input], options);
-    if (picker.dropdown && options.zIndex) {
-        picker.dropdown.style.zIndex = options.zIndex;
-        picker.dropdown.setAttribute('data-manual-z-index', options.zIndex);
+    if (options.zIndex !== undefined) {
+        input._yearPickerZIndex = options.zIndex;
+        picker.refreshZIndex();
     }
 
     return picker;
 };
 
 window.setYearPickerZIndex = function(zIndex = 10001) {
-    if (window.yearPicker && window.yearPicker.dropdown) {
-        window.yearPicker.dropdown.style.zIndex = zIndex;
-        window.yearPicker.dropdown.setAttribute('data-manual-z-index', zIndex);
+    if (window.yearPicker) {
+        window.yearPicker.manualZIndex = zIndex;
+        window.yearPicker.refreshZIndex();
     }
 };
 
@@ -549,8 +569,8 @@ window.updateYearPicker = function(fieldId, options = {}) {
             input.value = options.value;
         }
         if (options.zIndex !== undefined && window.yearPicker) {
-            window.yearPicker.dropdown.style.zIndex = options.zIndex;
-            window.yearPicker.dropdown.setAttribute('data-manual-z-index', options.zIndex);
+            input._yearPickerZIndex = options.zIndex;
+            window.yearPicker.refreshZIndex();
         }
     }
 };
@@ -610,11 +630,18 @@ window.setYearPickerValue = function(fieldId, year) {
 };
 
 window.resetYearPickerPositioning = function() {
-    if (window.yearPicker && window.yearPicker.dropdown) {
-        window.yearPicker.dropdown.removeAttribute('data-manual-z-index');
+    if (!window.yearPicker) {
+        return;
+    }
+
+    window.yearPicker.manualZIndex = '';
+    document.querySelectorAll('.year-picker-input').forEach(input => {
+        delete input._yearPickerZIndex;
+    });
+    if (window.yearPicker.dropdown) {
         window.yearPicker.dropdown.classList.remove('force-front');
-        if (window.yearPicker.currentInput) {
-            window.yearPicker.positionDropdown(window.yearPicker.currentInput);
-        }
+    }
+    if (window.yearPicker.currentInput) {
+        window.yearPicker.positionDropdown(window.yearPicker.currentInput);
     }
 };
