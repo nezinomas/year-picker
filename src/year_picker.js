@@ -28,8 +28,6 @@ class YearPicker {
                 <button class="year-picker-clear" type="button" aria-label="Clear selection">Clear</button>
             </div>
         `;
-        document.body.appendChild(dropdown);
-
         this.dropdown = dropdown;
         this.rangeSpan = this.dropdown.querySelector('.year-picker-range');
         this.grid = this.dropdown.querySelector('.year-picker-grid');
@@ -77,9 +75,27 @@ class YearPicker {
 
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape' && this.isVisible) {
+                if (this.isInContainer()) {
+                    // the same Escape would close the dialog around it
+                    e.preventDefault();
+                }
                 this.hidePicker();
             }
         });
+
+        // `close` and an element's `scroll` do not bubble: caught on the way down
+        document.addEventListener('close', (e) => {
+            if (this.isVisible && e.target.contains(this.dropdown)) {
+                this.hidePicker();
+            }
+        }, true);
+        const followInput = () => {
+            if (this.isVisible && this.isInContainer()) {
+                this.positionInContainer(this.currentInput);
+            }
+        };
+        document.addEventListener('scroll', followInput, true);
+        window.addEventListener('resize', followInput);
     }
 
     bindNavigationEvents() {
@@ -107,6 +123,7 @@ class YearPicker {
         }
 
         this.currentInput = input;
+        this.mountDropdown(input);
         this.minYear = parseInt(input.dataset.minYear) || 1900;
         this.maxYear = parseInt(input.dataset.maxYear) || 2100;
         const currentValue = input.value;
@@ -119,6 +136,21 @@ class YearPicker {
         this.dropdown.style.display = 'block';
         this.dropdown.setAttribute('aria-hidden', 'false');
         this.isVisible = true;
+        if (this.isInContainer()) {
+            // again, now that the dropdown has a size to measure
+            this.positionInContainer(input);
+        }
+    }
+
+    mountDropdown(input) {
+        const container = input._yearPickerContainer || document.body;
+        if (this.dropdown.parentElement !== container) {
+            container.appendChild(this.dropdown);
+        }
+    }
+
+    isInContainer() {
+        return this.dropdown.isConnected && this.dropdown.parentElement !== document.body;
     }
 
     hidePicker() {
@@ -131,6 +163,12 @@ class YearPicker {
     }
 
     positionDropdown(input) {
+        if (this.isInContainer()) {
+            this.setModalZIndex(input);
+            this.positionInContainer(input);
+            return;
+        }
+
         const rect = input.getBoundingClientRect();
         const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
         const scrollLeft = window.pageXOffset || document.documentElement.scrollLeft;
@@ -173,6 +211,44 @@ class YearPicker {
 
         this.setModalZIndex(input, modal);
         this.adjustPositionIfNeeded();
+    }
+
+    // Fixed, so that a scrolling container does not cut the dropdown
+    positionInContainer(input) {
+        this.dropdown.style.position = 'fixed';
+
+        const field = input.getBoundingClientRect();
+        const origin = this.fixedOrigin();
+        const width = this.dropdown.offsetWidth;
+        const height = this.dropdown.offsetHeight;
+        const lowestTop = window.innerHeight - height;
+        const above = field.top - height - 8;
+        const below = field.bottom + 8;
+        const isAbove = below > lowestTop && above >= 0;
+        const top = isAbove ? above : Math.max(0, Math.min(below, lowestTop));
+        const left = Math.max(10, Math.min(field.left, window.innerWidth - width - 10));
+
+        this.dropdown.style.top = (top - origin.top) + 'px';
+        this.dropdown.style.left = (left - origin.left) + 'px';
+        if (isAbove) {
+            this.dropdown.setAttribute('data-positioned-above', 'true');
+        } else {
+            this.dropdown.removeAttribute('data-positioned-above');
+        }
+    }
+
+    // A transformed ancestor, not the window, holds a fixed box
+    fixedOrigin() {
+        const holder = this.dropdown.offsetParent;
+        // Firefox up to 140 names <body> where the others name none
+        if (!holder || holder === document.body) {
+            return { top: 0, left: 0 };
+        }
+        const rect = holder.getBoundingClientRect();
+        return {
+            top: rect.top + holder.clientTop - holder.scrollTop,
+            left: rect.left + holder.clientLeft - holder.scrollLeft
+        };
     }
 
     setModalZIndex(input, modal = null) {
@@ -378,6 +454,9 @@ window.initYearPicker = function(fieldClass, options = {}) {
         if (options.defaultYear) {
             input.value = options.defaultYear;
         }
+        if (options.container) {
+            input._yearPickerContainer = options.container;
+        }
 
         input.removeEventListener('click', input._yearPickerHandler);
         input.removeEventListener('touchstart', input._yearPickerHandler);
@@ -421,6 +500,7 @@ window.removeYearPicker = function(fieldId) {
         input.removeAttribute('role');
         input.removeAttribute('aria-label');
         delete input._yearPickerHandler;
+        delete input._yearPickerContainer;
     }
 };
 
