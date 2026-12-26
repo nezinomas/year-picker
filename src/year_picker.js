@@ -1,3 +1,20 @@
+const YEAR_PICKER_LABELS = {
+    clear: 'Clear',
+    clearSelection: 'Clear selection',
+    previous: 'Previous decade',
+    next: 'Next decade',
+    year: 'Year {year}'
+};
+
+function describeYearInput(input) {
+    input.setAttribute('aria-haspopup', 'true');
+    input.setAttribute('role', 'combobox');
+    // null on a hidden input, missing on what is no field
+    if (!input.labels || !input.labels.length) {
+        input.setAttribute('aria-label', 'Year picker input');
+    }
+}
+
 class YearPicker {
     constructor(options = {}) {
         this.currentInput = null;
@@ -19,13 +36,13 @@ class YearPicker {
         dropdown.setAttribute('aria-hidden', 'true');
         dropdown.innerHTML = `
             <div class="year-picker-header">
-                <button class="year-picker-nav prev" type="button" aria-label="Previous decade">&lt;</button>
+                <button class="year-picker-nav prev" type="button">&lt;</button>
                 <span class="year-picker-range" role="status" aria-live="polite"></span>
-                <button class="year-picker-nav next" type="button" aria-label="Next decade">&gt;</button>
+                <button class="year-picker-nav next" type="button">&gt;</button>
             </div>
             <div class="year-picker-grid" role="grid"></div>
             <div class="year-picker-footer">
-                <button class="year-picker-clear" type="button" aria-label="Clear selection">Clear</button>
+                <button class="year-picker-clear" type="button"></button>
             </div>
         `;
         this.dropdown = dropdown;
@@ -46,9 +63,7 @@ class YearPicker {
     initializeInputs() {
         const inputs = document.querySelectorAll('.year-picker-input');
         inputs.forEach(input => {
-            input.setAttribute('aria-haspopup', 'true');
-            input.setAttribute('role', 'combobox');
-            input.setAttribute('aria-label', 'Year picker input');
+            describeYearInput(input);
 
             const showPicker = (e) => {
                 e.preventDefault();
@@ -124,6 +139,7 @@ class YearPicker {
 
         this.currentInput = input;
         this.mountDropdown(input);
+        this.setLabels(input);
         this.minYear = parseInt(input.dataset.minYear) || 1900;
         this.maxYear = parseInt(input.dataset.maxYear) || 2100;
         const currentValue = input.value;
@@ -147,6 +163,13 @@ class YearPicker {
         if (this.dropdown.parentElement !== container) {
             container.appendChild(this.dropdown);
         }
+    }
+
+    setLabels(input) {
+        this.labels = { ...YEAR_PICKER_LABELS, ...input._yearPickerLabels };
+        this.prevBtn.setAttribute('aria-label', this.labels.previous);
+        this.nextBtn.setAttribute('aria-label', this.labels.next);
+        this.clearBtn.setAttribute('aria-label', this.labels.clearSelection);
     }
 
     isInContainer() {
@@ -361,7 +384,7 @@ class YearPicker {
             yearDiv.className = 'year-item';
             yearDiv.textContent = year;
             yearDiv.setAttribute('role', 'gridcell');
-            yearDiv.setAttribute('aria-label', `Year ${year}`);
+            yearDiv.setAttribute('aria-label', this.labels.year.replace('{year}', year));
 
             if (year === selectedYear) {
                 yearDiv.classList.add('selected');
@@ -415,7 +438,7 @@ class YearPicker {
     updateClearButton() {
         if (this.currentInput && this.currentInput.value) {
             this.clearBtn.style.display = 'inline-block';
-            this.clearBtn.textContent = `Clear (${this.currentInput.value})`;
+            this.clearBtn.textContent = `${this.labels.clear} (${this.currentInput.value})`;
         } else {
             this.clearBtn.style.display = 'none';
         }
@@ -441,9 +464,7 @@ window.initYearPicker = function(fieldClass, options = {}) {
 
     Array.from(inputs).forEach(input => {
         input.classList.add('year-picker-input');
-        input.setAttribute('aria-haspopup', 'true');
-        input.setAttribute('role', 'combobox');
-        input.setAttribute('aria-label', 'Year picker input');
+        describeYearInput(input);
 
         if (options.minYear) {
             input.dataset.minYear = options.minYear;
@@ -456,6 +477,9 @@ window.initYearPicker = function(fieldClass, options = {}) {
         }
         if (options.container) {
             input._yearPickerContainer = options.container;
+        }
+        if (options.labels) {
+            input._yearPickerLabels = options.labels;
         }
 
         input.removeEventListener('click', input._yearPickerHandler);
@@ -501,6 +525,7 @@ window.removeYearPicker = function(fieldId) {
         input.removeAttribute('aria-label');
         delete input._yearPickerHandler;
         delete input._yearPickerContainer;
+        delete input._yearPickerLabels;
     }
 };
 
