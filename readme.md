@@ -143,7 +143,7 @@ initYearPicker('my-year-field', {
 
 #### `labels`
 
-Give any of them; the others stay English. A label is written as text, never as HTML.
+Give any of them; the others, and one that is `undefined` or `null`, stay English. A label is written as text, never as HTML.
 
 | Label | Default | Where |
 |---|---|---|
@@ -445,11 +445,12 @@ $('#myModal').on('shown.bs.modal', function() {
 
 ## Browser Support
 
-- Chrome 60+
-- Firefox 55+
+- Chrome 66+
+- Firefox 61+
 - Safari 12+
 - Edge 79+
-- Internet Explorer 11 (with polyfills)
+
+A modal `<dialog>` as the `container` needs Firefox 98+ or Safari 15.4+.
 
 ## Dependencies
 
