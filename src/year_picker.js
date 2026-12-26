@@ -113,23 +113,18 @@ class YearPicker {
         window.addEventListener('resize', followInput);
     }
 
+    // `click` alone: a tap fires it too, so a `touchstart` beside it acts twice
     bindNavigationEvents() {
         const navigate = (direction) => (e) => {
             e.stopPropagation();
             this.navigateDecade(direction);
         };
         this.prevBtn.addEventListener('click', navigate(-12));
-        this.prevBtn.addEventListener('touchstart', navigate(-12), { passive: false });
         this.nextBtn.addEventListener('click', navigate(12));
-        this.nextBtn.addEventListener('touchstart', navigate(12), { passive: false });
         this.clearBtn.addEventListener('click', (e) => {
             e.stopPropagation();
             this.clearValue();
         });
-        this.clearBtn.addEventListener('touchstart', (e) => {
-            e.stopPropagation();
-            this.clearValue();
-        }, { passive: false });
     }
 
     showPicker(input) {
@@ -396,9 +391,7 @@ class YearPicker {
                 yearDiv.setAttribute('aria-disabled', 'true');
             } else {
                 yearDiv.classList.add('selectable');
-                const selectYear = () => this.selectYear(year);
-                yearDiv.addEventListener('click', selectYear);
-                yearDiv.addEventListener('touchstart', selectYear, { passive: false });
+                yearDiv.addEventListener('click', () => this.selectYear(year));
             }
             this.grid.appendChild(yearDiv);
         }
