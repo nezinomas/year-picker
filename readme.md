@@ -131,13 +131,15 @@ Configure individual fields using HTML data attributes:
 
 #### `container`
 
-An open modal `<dialog>` covers anything on `<body>`. Pass the dialog, and the dropdown
-opens inside it, over its backdrop, and follows its field when the dialog scrolls.
-Escape then closes the dropdown and leaves the dialog open:
+An open modal `<dialog>` covers anything on `<body>`. Pass an element inside
+the dialog, and the dropdown opens over its backdrop and follows its field when the dialog
+scrolls. Escape then closes the dropdown and leaves the dialog open. The dropdown goes last
+in its container: with the field's own box, Tab goes from the field to the dropdown, not
+past every other field first:
 
 ```javascript
 initYearPicker('my-year-field', {
-    container: document.getElementById('my-dialog')
+    container: document.querySelector('#my-dialog .my-field')
 });
 ```
 
@@ -158,6 +160,17 @@ initYearPicker('my-year-field', {
     labels: { clear: 'Išvalyti', year: '{year} metai' }
 });
 ```
+
+### Keyboard
+
+| Key | Where | What it does |
+|---|---|---|
+| Down arrow | the field | Opens the dropdown, the focus on the field's year, else on this year |
+| Arrows | a year | Move by a year or by a row, on to the next page and back |
+| Enter | a year | Picks it; the focus goes back to the field |
+| Escape | anywhere | Closes the dropdown; from inside it, the focus goes back to the field |
+
+Tab stops once in the grid of years.
 
 A field keeps the name it has, by a `<label>`, an `aria-label` or an `aria-labelledby`; a
 field with none gets the `aria-label` *Year picker input*.
@@ -361,7 +374,8 @@ The component uses these CSS classes for styling:
 - `.year-picker-input`: Applied to input fields
 - `.year-picker-dropdown`: Main dropdown container
 - `.year-picker-has-value`: Added when field has a value
-- `.year-item.selected`: Currently selected year
+- `.year-item.selected`: The field's year; none when the field is empty
+- `.year-item[aria-current]`: This year, which has no look of its own
 - `.year-item.selectable`: Selectable years
 - `.year-item.disabled`: Disabled years (outside min/max range)
 

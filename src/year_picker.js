@@ -27,11 +27,31 @@ function bindYearInput(input, picker) {
     };
     input.addEventListener('click', input._yearPickerHandler);
     input.addEventListener('touchstart', input._yearPickerHandler, { passive: false });
+    input._yearPickerKeyHandler = function(e) {
+        if (e.key === 'Enter' && e.repeat) {
+            // the Enter that picked a year, still held, would submit the form
+            e.preventDefault();
+        }
+        if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            picker.showPicker(input);
+            picker.tabStop().focus();
+        }
+    };
+    input.addEventListener('keydown', input._yearPickerKeyHandler);
+    input._yearPickerInputHandler = function() {
+        if (picker.isVisible && picker.currentInput === input) {
+            picker.showPicker(input);
+        }
+    };
+    input.addEventListener('input', input._yearPickerInputHandler);
 }
 
 function unbindYearInput(input) {
     input.removeEventListener('click', input._yearPickerHandler);
     input.removeEventListener('touchstart', input._yearPickerHandler);
+    input.removeEventListener('keydown', input._yearPickerKeyHandler);
+    input.removeEventListener('input', input._yearPickerInputHandler);
 }
 
 class YearPicker {
@@ -107,9 +127,9 @@ class YearPicker {
         document.addEventListener('touchstart', hideOnOutsideInteraction, { passive: false });
 
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && this.isVisible) {
+            if (e.key === 'Escape' && this.dropdown && (this.isVisible || e.repeat)) {
                 if (this.isInContainer()) {
-                    // the same Escape would close the dialog around it
+                    // the same Escape, still held too, would close the dialog around it
                     e.preventDefault();
                 }
                 this.hidePicker();
@@ -155,12 +175,13 @@ class YearPicker {
         this.setLabels(input);
         this.minYear = parseInt(input.dataset.minYear) || 1900;
         this.maxYear = parseInt(input.dataset.maxYear) || 2100;
-        const currentValue = input.value;
-        const selectedYear = currentValue ? parseInt(currentValue) : new Date().getFullYear();
+        const wantedYear = parseInt(input.value) || new Date().getFullYear();
+        // a text half typed is out of range, on a page with no year to pick
+        const shownYear = Math.max(this.minYear, Math.min(wantedYear, this.maxYear));
 
-        this.currentDecadeStart = Math.floor(selectedYear / 12) * 12;
+        this.currentDecadeStart = Math.floor(shownYear / 12) * 12;
         this.positionDropdown(input);
-        this.renderYears(selectedYear);
+        this.renderYears();
         this.updateClearButton();
         this.dropdown.style.display = 'block';
         this.dropdown.setAttribute('aria-hidden', 'false');
@@ -198,6 +219,10 @@ class YearPicker {
 
     hidePicker() {
         if (this.dropdown) {
+            // the keyboard's focus alone: after a tap it would open a phone's keyboard
+            if (this.dropdown.querySelector(':focus-visible')) {
+                this.currentInput.focus();
+            }
             this.dropdown.style.display = 'none';
             this.dropdown.setAttribute('aria-hidden', 'true');
         }
@@ -401,11 +426,17 @@ class YearPicker {
             this.currentDecadeStart = Math.floor(this.maxYear / 12) * 12;
         }
 
-        const selectedYear = this.currentInput.value ? parseInt(this.currentInput.value) : null;
-        this.renderYears(selectedYear);
+        const pressed = document.activeElement;
+        this.renderYears();
+        if (pressed.disabled) {
+            // a step disabled at either end loses the focus
+            this.tabStop().focus();
+        }
     }
 
-    renderYears(selectedYear = null) {
+    renderYears() {
+        const selectedYear = parseInt(this.currentInput.value);
+        const thisYear = new Date().getFullYear();
         this.grid.innerHTML = '';
         const endYear = this.currentDecadeStart + 11;
         const displayStart = Math.max(this.currentDecadeStart, this.minYear);
@@ -426,16 +457,64 @@ class YearPicker {
                 yearDiv.classList.add('selected');
                 yearDiv.setAttribute('aria-selected', 'true');
             }
+            if (year === thisYear) {
+                yearDiv.setAttribute('aria-current', 'date');
+            }
 
             if (year < this.minYear || year > this.maxYear) {
                 yearDiv.classList.add('disabled');
                 yearDiv.setAttribute('aria-disabled', 'true');
             } else {
                 yearDiv.classList.add('selectable');
+                yearDiv.tabIndex = -1;
                 yearDiv.addEventListener('click', () => this.selectYear(year));
+                yearDiv.addEventListener('keydown', (e) => this.onYearKeydown(e, year));
             }
             this.grid.appendChild(yearDiv);
         }
+        this.tabStop().tabIndex = 0;
+    }
+
+    // The one year of a page that Tab reaches; the arrows reach the others
+    tabStop() {
+        return this.grid.querySelector('.selectable.selected')
+            || this.grid.querySelector('.selectable[aria-current]')
+            || this.grid.querySelector('.selectable');
+    }
+
+    onYearKeydown(e, year) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            if (!e.repeat) {
+                // held on a step, the key goes on to the year the last page hands the focus
+                this.selectYear(year);
+            }
+            return;
+        }
+
+        // as many as the stylesheet draws at this width
+        const columns = getComputedStyle(this.grid).gridTemplateColumns.split(' ').length;
+        const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -columns, ArrowDown: columns }[e.key];
+        if (step) {
+            e.preventDefault();
+            this.focusYear(year + step);
+        }
+    }
+
+    focusYear(year) {
+        if (year < this.minYear || year > this.maxYear) {
+            return;
+        }
+
+        const decadeStart = Math.floor(year / 12) * 12;
+        if (decadeStart !== this.currentDecadeStart) {
+            this.currentDecadeStart = decadeStart;
+            this.renderYears();
+        }
+        this.grid.querySelector('[tabindex="0"]').tabIndex = -1;
+        const cell = this.grid.children[year - decadeStart];
+        cell.tabIndex = 0;
+        cell.focus();
     }
 
     selectYear(year) {
@@ -541,6 +620,8 @@ window.removeYearPicker = function(fieldId) {
             input.removeAttribute('aria-label');
         }
         delete input._yearPickerHandler;
+        delete input._yearPickerKeyHandler;
+        delete input._yearPickerInputHandler;
         delete input._yearPickerContainer;
         delete input._yearPickerLabels;
         delete input._yearPickerZIndex;
